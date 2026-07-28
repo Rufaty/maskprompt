@@ -1,0 +1,15 @@
+{
+  "allowlist": [
+    "noreply@example.com"
+  ],
+  "disable": [
+    "phone"
+  ],
+  "custom": [
+    {
+      "name": "employee_id",
+      "prefix": "EMPID",
+      "pattern": "EMP-\\d{5}"
+    }
+  ]
+}

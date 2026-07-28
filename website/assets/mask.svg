@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 560" role="img" aria-label="MaskPrompt mask">
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#f6f2e9"/><stop offset="1" stop-color="#d9d4ca"/>
+    </linearGradient>
+  </defs>
+  <path d="M222 14c86 6 152 34 178 62v226c0 124-72 204-180 244C114 506 40 426 40 302V76c28-28 96-56 182-62Z" fill="#101013" stroke="#33333a" stroke-width="2"/>
+  <path d="M221 34c78 5 138 30 161 54v212c0 112-66 184-161 220-95-36-161-108-161-220V88c23-24 83-49 161-54Z" fill="url(#skin)"/>
+  <rect x="64" y="194" width="144" height="42" rx="9" fill="#101013"/>
+  <rect x="232" y="194" width="144" height="42" rx="9" fill="#101013"/>
+  <g fill="#2a2a30">
+    <rect x="78" y="211" width="5" height="8" rx="1.5"/><rect x="90" y="211" width="5" height="8" rx="1.5"/><rect x="102" y="211" width="5" height="8" rx="1.5"/><rect x="114" y="211" width="5" height="8" rx="1.5"/><rect x="126" y="211" width="5" height="8" rx="1.5"/><rect x="138" y="211" width="5" height="8" rx="1.5"/><rect x="150" y="211" width="5" height="8" rx="1.5"/><rect x="162" y="211" width="5" height="8" rx="1.5"/><rect x="174" y="211" width="5" height="8" rx="1.5"/><rect x="186" y="211" width="5" height="8" rx="1.5"/>
+    <rect x="246" y="211" width="5" height="8" rx="1.5"/><rect x="258" y="211" width="5" height="8" rx="1.5"/><rect x="270" y="211" width="5" height="8" rx="1.5"/><rect x="282" y="211" width="5" height="8" rx="1.5"/><rect x="294" y="211" width="5" height="8" rx="1.5"/><rect x="306" y="211" width="5" height="8" rx="1.5"/><rect x="318" y="211" width="5" height="8" rx="1.5"/><rect x="330" y="211" width="5" height="8" rx="1.5"/><rect x="342" y="211" width="5" height="8" rx="1.5"/><rect x="354" y="211" width="5" height="8" rx="1.5"/>
+  </g>
+  <g>
+    <rect x="59" y="188" width="14" height="54" rx="7" fill="#ff5147" stroke="#101013" stroke-width="2"/>
+    <circle cx="66" cy="248" r="5" fill="#ff5147" stroke="#101013" stroke-width="2"/>
+    <rect x="227" y="188" width="14" height="54" rx="7" fill="#ff5147" stroke="#101013" stroke-width="2"/>
+    <circle cx="234" cy="248" r="5" fill="#ff5147" stroke="#101013" stroke-width="2"/>
+  </g>
+  <path d="M221 380v76" stroke="#101013" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+  <path d="M198 460c15 8 31 8 46 0" stroke="#101013" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85"/>
+</svg>

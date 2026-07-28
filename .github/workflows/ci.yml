@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: python -m py_compile maskprompt.py proxy.py
+      - name: Unit tests
+        run: python3 -m unittest test_maskprompt -v
+      - name: Smoke test (masking works)
+        run: |
+          out=$(python3 maskprompt.py -text "key sk-proj-abcdef0123456789abcd mail a@b.com" -no-vault -no-audit)
+          echo "$out"
+          echo "$out" | grep -q "<APIKEY_1>"
+          echo "$out" | grep -q "<EMAIL_1>"
+      - name: Round-trip test (unmask restores)
+        run: |
+          python3 maskprompt.py -text "mail a@b.com" -vault /tmp/v.json -no-audit -quiet > /tmp/m.txt
+          python3 maskprompt.py -unmask -file /tmp/m.txt -vault /tmp/v.json | grep -q "a@b.com"
+      - name: Extension syntax check
+        run: |
+          node --check extension/engine.js
+          node --check extension/content.js
+          node --check extension/popup.js
+          node --check extension/background.js

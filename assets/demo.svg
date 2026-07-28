@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="210" viewBox="0 0 720 210" role="img" aria-label="MaskPrompt masking a prompt">
+  <rect x="0.5" y="0.5" width="719" height="209" rx="12" fill="#0e0e11" stroke="#26251f"/>
+  <circle cx="26" cy="26" r="5" fill="#3a3a3a"/><circle cx="44" cy="26" r="5" fill="#3a3a3a"/><circle cx="62" cy="26" r="5" fill="#3a3a3a"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15">
+    <text x="92" y="31" fill="#6b675c">~ python3 maskprompt.py -clip</text>
+    <text x="26" y="92" fill="#9d9a90">Deploy for </text>
+    <text x="124" y="92" fill="#9d9a90">zeolant@example.com</text>
+    <text x="288" y="92" fill="#9d9a90"> using key</text>
+    <text x="26" y="126" fill="#9d9a90">sk-proj-a91f2b7cQdEf8Hj3kLmN0pQ</text>
+    <text x="26" y="176" fill="#46a171">masked 2 items, safe to paste anywhere</text>
+  </g>
+  <rect x="120" y="78" height="20" rx="3" fill="#f2eee4">
+    <animate attributeName="width" values="0;0;168;168;0" keyTimes="0;0.18;0.4;0.92;1" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="286" y="79" width="5" height="16" rx="2" fill="#ff4b3e" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.38;0.42;0.92;1" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="22" y="112" height="20" rx="3" fill="#f2eee4">
+    <animate attributeName="width" values="0;0;250;250;0" keyTimes="0;0.28;0.5;0.92;1" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="268" y="113" width="5" height="16" rx="2" fill="#ff4b3e" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.48;0.52;0.92;1" dur="6s" repeatCount="indefinite"/>
+  </rect>
+</svg>

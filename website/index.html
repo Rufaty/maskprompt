@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaskPrompt · mask secrets before they reach an AI</title>
+<meta name="description" content="Mask API keys, tokens, emails, cards, and password-style values before sending prompts, logs, or code to an AI. Runs locally. No account. MIT.">
+<meta name="theme-color" content="#0b0b0d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MaskPrompt · mask secrets before they reach an AI">
+<meta property="og:description" content="Local-first prompt redaction for developers. Stable tags, reversible vault, no account, MIT.">
+<meta property="og:url" content="https://maskprompt.dev/">
+<meta property="og:image" content="https://maskprompt.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MaskPrompt · mask secrets before they reach an AI">
+<meta name="twitter:description" content="Local-first prompt redaction for developers. Stable tags, reversible vault, no account, MIT.">
+<meta name="twitter:image" content="https://maskprompt.dev/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4c14 1 24 6 27 10v22c0 15-11 24-27 26C16 60 5 51 5 36V14C8 10 18 5 32 4Z' fill='%23efece4'/%3E%3Crect x='12' y='24' width='17' height='8' rx='2.5' fill='%23111114'/%3E%3Crect x='35' y='24' width='17' height='8' rx='2.5' fill='%23111114'/%3E%3Crect x='26' y='22' width='4' height='12' rx='2' fill='%23ff5147'/%3E%3Crect x='49' y='22' width='4' height='12' rx='2' fill='%23ff5147'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0b0d; --bg-soft:#121215; --line:#26262b; --line-strong:#3a3a41;
+  --ink:#f2eee4; --muted:#9b978c; --accent:#ff5147; --accent-ink:#1a0d0b;
+  --cream:#efece4;
+  --sans:"Geist","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{width:min(1120px,calc(100% - 44px));margin:0 auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:10px;z-index:99;background:var(--cream);color:#111;padding:10px 16px;border-radius:8px;font-weight:600}
+.skip:focus{left:10px}
+
+/* nav */
+header.site{border-bottom:1px solid var(--line);background:rgba(11,11,13,.86);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap;padding:8px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em;text-decoration:none;font-size:17px}
+.brand svg{display:block}
+.navlinks{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}
+.navlinks a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 2px}
+.navlinks a:hover{color:var(--ink)}
+.navlinks a.gh{color:var(--ink);border:1px solid var(--line-strong);border-radius:9px;padding:8px 14px;font-weight:600;transition:border-color .25s cubic-bezier(.32,.72,0,1)}
+.navlinks a.gh:hover{border-color:var(--cream)}
+
+/* hero */
+.hero{padding:84px 0 72px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 18%,rgba(255,81,71,.09),transparent 30rem);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:44px;align-items:center;position:relative}
+.kicker{font:12.5px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
+h1{font-size:clamp(2.7rem,5.4vw,4.6rem);line-height:.98;letter-spacing:-.05em;margin:0 0 22px;max-width:12ch}
+h1 em{font-style:normal;color:var(--muted)}
+.lede{color:var(--muted);font-size:17.5px;line-height:1.65;max-width:46ch;margin:0 0 30px}
+.actions{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:11px;font-weight:700;font-size:15.5px;text-decoration:none;transition:transform .3s cubic-bezier(.32,.72,0,1),background .3s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:#ff6157}
+.pipbox{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 8px 0 16px;border:1px solid var(--line-strong);border-radius:11px;background:var(--bg-soft);font:14.5px var(--mono);color:var(--ink)}
+.pipbox .dollar{color:var(--accent)}
+.pipbox button{font:12.5px var(--mono);color:var(--muted);background:transparent;border:1px solid var(--line-strong);border-radius:7px;padding:7px 12px;cursor:pointer;transition:color .2s,border-color .2s}
+.pipbox button:hover{color:var(--ink);border-color:var(--cream)}
+.ghlink{display:inline-block;margin-top:14px;color:var(--muted);font-size:14px}
+.ghlink:hover{color:var(--ink)}
+.trustline{margin-top:26px;font:12px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.trustline b{color:var(--ink);font-weight:500}
+
+/* mask */
+.maskwrap{display:grid;place-items:center;min-height:420px}
+.maskwrap svg{width:min(100%,400px);filter:drop-shadow(0 30px 44px rgba(0,0,0,.4));touch-action:none}
+.mask-hint{margin-top:6px;padding:0 12px;text-align:center;font:12px var(--mono);color:var(--muted);letter-spacing:.06em}
+.zip-handle{cursor:grab}
+.zip-handle:active{cursor:grabbing}
+.zip-handle:focus{outline:none}
+.zip-handle:focus-visible .grip{stroke:var(--cream);stroke-width:2}
+.reveal-text{font:600 12.5px var(--mono);fill:#ffb4ae;letter-spacing:.02em}
+
+/* sections */
+section{padding:88px 0}
+.eyebrow{font:12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h2{font-size:clamp(1.9rem,3.6vw,2.9rem);letter-spacing:-.04em;line-height:1.04;margin:0 0 14px;max-width:22ch}
+.sub{color:var(--muted);max-width:56ch;line-height:1.65;margin:0 0 40px}
+
+/* demo */
+#demo{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{border:1px solid var(--line-strong);border-radius:13px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.panel-head{padding:11px 16px;border-bottom:1px solid var(--line);font:12.5px var(--mono);color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+#input{flex:1;width:100%;min-height:216px;background:transparent;border:0;resize:vertical;color:var(--ink);font:14.5px/1.75 var(--mono);padding:18px 16px}
+#input:focus{outline:none}
+#output{flex:1;min-height:216px;padding:18px 16px;font:14.5px/1.9 var(--mono);white-space:pre-wrap;word-break:break-word}
+#output .tok{background:var(--cream);color:#15130e;border-radius:5px;padding:1px 7px;font-weight:600;box-shadow:inset -3px 0 0 var(--accent)}
+.copy-btn{font:13px var(--mono);color:var(--muted);background:transparent;border:1px solid var(--line-strong);border-radius:7px;padding:6px 11px;cursor:pointer;transition:color .2s,border-color .2s}
+.copy-btn:hover{color:var(--ink);border-color:var(--cream)}
+#findings{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{font:12px var(--mono);padding:5px 10px;border-radius:999px;border:1px solid var(--line-strong);color:var(--muted)}
+.chip b{color:var(--accent)}
+
+/* steps */
+.step{display:grid;grid-template-columns:96px 1fr;gap:18px;padding:34px 0;border-bottom:1px solid var(--line);align-items:start}
+.step:last-child{border-bottom:0}
+.step .num{font:800 40px var(--mono);color:var(--accent);letter-spacing:-.04em;line-height:1}
+.step h3{margin:0 0 8px;font-size:21px;letter-spacing:-.02em}
+.step p{margin:0 0 14px;color:var(--muted);max-width:58ch;line-height:1.65}
+.step code{background:var(--bg-soft);border:1px solid var(--line);border-radius:7px;padding:9px 12px;display:inline-block;font:13px var(--mono)}
+
+/* catches */
+.chips{display:flex;flex-wrap:wrap;gap:10px;max-width:880px}
+.chips span{font:13px var(--mono);border:1px solid var(--line-strong);border-radius:9px;padding:8px 14px;color:var(--muted)}
+
+/* limits */
+.limits{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:start}
+.limits p{color:var(--muted);line-height:1.7;max-width:52ch}
+.limit-card{border-left:3px solid var(--accent);padding:4px 0 4px 22px}
+.limit-card p{color:var(--ink);font-size:17px;line-height:1.6;margin:0 0 12px}
+.limit-card span{font:13px var(--mono);color:var(--muted)}
+
+/* support */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tier{border:1px solid var(--line-strong);border-radius:15px;padding:26px;display:flex;flex-direction:column;gap:14px;background:var(--bg-soft)}
+.tier.hot{background:linear-gradient(160deg,rgba(255,81,71,.12),var(--bg-soft) 55%);border-color:rgba(255,81,71,.45)}
+.tier .name{font:12.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tier .price{font-size:26px;font-weight:750;letter-spacing:-.03em}
+.tier ul{margin:0;padding:0;list-style:none;color:var(--muted);font-size:14.5px;display:grid;gap:9px;flex:1}
+.tier li:before{content:"— ";color:var(--accent)}
+.tier .btn{width:100%}
+.tier .btn.ghosted{border:1px solid var(--line-strong);color:var(--ink)}
+.tier .soon{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border:1px dashed var(--line-strong);border-radius:11px;color:var(--muted);font-weight:600}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:34px 0 44px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot nav{display:flex;gap:22px;flex-wrap:wrap}
+.foot a{color:var(--muted);text-decoration:none;font-size:14px}
+.foot a:hover{color:var(--ink)}
+.foot .made{color:var(--muted);font-size:13.5px}
+
+.reveal-on-scroll{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.32,.72,0,1),transform .7s cubic-bezier(.32,.72,0,1)}
+.reveal-on-scroll.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .navlinks{gap:6px 14px}
+  .navlinks a{font-size:13px}
+  .navlinks a.gh{padding:6px 11px}
+  .hero{padding:52px 0 56px}
+  .hero-grid,.limits{grid-template-columns:1fr}
+  .maskwrap{min-height:320px;order:-1}
+  .maskwrap svg{width:min(78vw,330px)}
+  h1{max-width:none}
+  .demo-grid{grid-template-columns:1fr}
+  .tiers{grid-template-columns:1fr}
+  section{padding:64px 0}
+  .step{grid-template-columns:1fr;gap:8px}
+  .step .num{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal-on-scroll{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#main" aria-label="MaskPrompt home">
+      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c14 1 24 6 27 10v22c0 15-11 24-27 26C16 60 5 51 5 36V14C8 10 18 5 32 4Z" fill="#efece4"/><rect x="12" y="24" width="17" height="8" rx="2.5" fill="#111114"/><rect x="35" y="24" width="17" height="8" rx="2.5" fill="#111114"/><rect x="26" y="22" width="4" height="12" rx="2" fill="#ff5147"/><rect x="49" y="22" width="4" height="12" rx="2" fill="#ff5147"/></svg>
+      MaskPrompt
+    </a>
+    <nav class="navlinks" aria-label="Primary">
+      <a href="#demo">Demo</a>
+      <a href="#how">How it works</a>
+      <a href="#limits">Limits</a>
+      <a href="#support">Support</a>
+      <a class="gh" href="https://github.com/Rufaty/maskprompt">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker">Local · no account · MIT</p>
+      <h1>Share the context. <em>Mask the secret.</em></h1>
+      <p class="lede">MaskPrompt replaces likely secrets with stable local tags before a prompt, log, or code snippet reaches an AI. The model keeps the context. Your values stay on your machine.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#demo">Try the live demo</a>
+        <span class="pipbox"><span><span class="dollar">$</span> pip install maskprompt</span><button id="pipcopy" aria-label="Copy install command">copy</button></span>
+      </div>
+      <a class="ghlink" href="https://github.com/Rufaty/maskprompt">View source on GitHub →</a>
+      <p class="trustline"><b>LOCAL PROCESSING</b> · NO ANALYTICS · PATTERN MATCHING HAS LIMITS</p>
+    </div>
+    <div class="maskwrap">
+      <div>
+      <svg id="mask" viewBox="0 0 440 560" role="img" aria-label="MaskPrompt mask. Two zipper sliders cover example secrets. Drag a slider to peek underneath.">
+        <defs>
+          <linearGradient id="skin" x1="0" y1="0" x2=".85" y2="1">
+            <stop stop-color="#f6f2e9"/><stop offset="1" stop-color="#d9d4ca"/>
+          </linearGradient>
+          <clipPath id="slitL"><rect x="66" y="196" width="140" height="38" rx="8"/></clipPath>
+          <clipPath id="slitR"><rect x="234" y="196" width="140" height="38" rx="8"/></clipPath>
+        </defs>
+        <!-- shell -->
+        <path d="M222 14c86 6 152 34 178 62v226c0 124-72 204-180 244C114 506 40 426 40 302V76c28-28 96-56 182-62Z" fill="#101013" stroke="#33333a" stroke-width="2"/>
+        <path d="M221 34c78 5 138 30 161 54v212c0 112-66 184-161 220-95-36-161-108-161-220V88c23-24 83-49 161-54Z" fill="url(#skin)"/>
+        <!-- left zipper -->
+        <g clip-path="url(#slitL)">
+          <rect x="66" y="196" width="140" height="38" fill="#101013"/>
+          <text class="reveal-text" x="74" y="220">sk-proj-FAKE-demo</text>
+          <rect id="coverL" x="66" y="196" width="140" height="38" fill="#101013"/>
+          <g id="teethL"></g>
+        </g>
+        <rect x="64" y="194" width="144" height="42" rx="9" fill="none" stroke="#111114" stroke-width="5"/>
+        <g id="handleL" class="zip-handle" tabindex="0" role="slider" aria-label="Left zipper. Arrow keys peek at the masked example secret." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <rect class="grip" x="-7" y="188" width="14" height="54" rx="7" fill="#ff5147" stroke="#101013" stroke-width="2"/>
+          <circle cy="248" r="5" fill="#ff5147" stroke="#101013" stroke-width="2"/>
+        </g>
+        <!-- right zipper -->
+        <g clip-path="url(#slitR)">
+          <rect x="234" y="196" width="140" height="38" fill="#101013"/>
+          <text class="reveal-text" x="242" y="220">you@example.invalid</text>
+          <rect id="coverR" x="234" y="196" width="140" height="38" fill="#101013"/>
+          <g id="teethR"></g>
+        </g>
+        <rect x="232" y="194" width="144" height="42" rx="9" fill="none" stroke="#111114" stroke-width="5"/>
+        <g id="handleR" class="zip-handle" tabindex="0" role="slider" aria-label="Right zipper. Arrow keys peek at the masked example secret." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <rect class="grip" x="-7" y="188" width="14" height="54" rx="7" fill="#ff5147" stroke="#101013" stroke-width="2"/>
+          <circle cy="248" r="5" fill="#ff5147" stroke="#101013" stroke-width="2"/>
+        </g>
+        <!-- chin seam -->
+        <path d="M221 380v76" stroke="#101013" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+        <path d="M198 460c15 8 31 8 46 0" stroke="#101013" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85"/>
+      </svg>
+      <p class="mask-hint" id="maskhint">drag a zipper · the secrets underneath are fake</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEMO -->
+<section id="demo">
+  <div class="wrap">
+    <p class="eyebrow">Try it</p>
+    <h2>Type something you would never paste into a chatbot.</h2>
+    <p class="sub">This runs entirely in your browser with the same detection logic the CLI uses. Edit the text and watch it get redacted live.</p>
+    <div class="demo-grid">
+      <div class="panel">
+        <div class="panel-head"><span>your prompt</span><span>editable</span></div>
+        <textarea id="input" spellcheck="false" aria-label="Your prompt. Edit this text and secrets are masked live in the output panel.">Hey, debug this for me. Login is dev@example.invalid / password=Hunter2Guessme, my OpenAI key is sk-proj-a91f2b7cQdEf8Hj3kLmN0pQ, GitHub token ghp_16CharsAtLeast0000000000000000000000, and test card 4242 4242 4242 4242. Why is the request failing?</textarea>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>masked output</span><button class="copy-btn" id="copy">copy</button></div>
+        <div id="output" role="region" aria-label="Masked output"></div>
+      </div>
+    </div>
+    <div id="findings" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how">
+  <div class="wrap">
+    <p class="eyebrow">The loop</p>
+    <h2>Detect, mask, then put it back.</h2>
+    <p class="sub">One local vault. Every secret gets a stable tag, so the same key reads the same in a chat today and a repo tomorrow. The model reasons normally, and you restore the real values in its answer.</p>
+    <div class="reveal-on-scroll step">
+      <div class="num">01</div>
+      <div><h3>Detect</h3><p>Over 30 provider key formats, a Luhn check for cards, and optional entropy scanning find emails, API keys, private keys, JWTs, and password-style assignments across a string, a file, or a whole repo.</p><code>python3 maskprompt.py -scan ./my-repo -report findings.json</code></div>
+    </div>
+    <div class="reveal-on-scroll step">
+      <div class="num">02</div>
+      <div><h3>Mask</h3><p>Each secret becomes a stable tag like &lt;APIKEY_1&gt;, saved in your local vault so the same value always gets the same tag everywhere. The audit log stores hashes, never the raw secret.</p><code>python3 maskprompt.py -clip</code></div>
+    </div>
+    <div class="reveal-on-scroll step">
+      <div class="num">03</div>
+      <div><h3>Unmask</h3><p>Paste the model's reply back through MaskPrompt with your vault and every tag turns back into the real value. The vault never leaves your disk.</p><code>python3 maskprompt.py -unmask -file answer.txt</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATCHES -->
+<section id="catches" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow">Out of the box</p>
+    <h2>What it catches today.</h2>
+    <div class="chips reveal-on-scroll">
+      <span>emails</span><span>credit cards (Luhn)</span><span>OpenAI keys</span><span>Anthropic keys</span><span>GitHub tokens</span><span>AWS access keys</span><span>Google API keys</span><span>Stripe keys</span><span>Slack tokens</span><span>Groq keys</span><span>GitLab tokens</span><span>Notion tokens</span><span>Hugging Face keys</span><span>JWTs</span><span>private key blocks</span><span>bearer tokens</span><span>password= assignments</span><span>phone numbers</span><span>high-entropy strings</span><span>30+ providers</span><span>+ your own patterns</span>
+    </div>
+  </div>
+</section>
+
+<!-- LIMITS -->
+<section id="limits" style="background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap limits">
+    <div>
+      <p class="eyebrow">The honest part</p>
+      <h2>A guardrail, not a guarantee.</h2>
+      <p>MaskPrompt is pattern matching. It can miss unusual secret formats, and it can flag text you meant to keep. It reduces accidental exposure; it does not make it safe to paste anything anywhere. Review what you send.</p>
+      <p>Naive masking can also break the model: swap a name for a random blob and it starts hallucinating “fixes”. MaskPrompt uses consistent, structured tags and gives you the reverse map, so the reply still lines up with reality.</p>
+    </div>
+    <div class="limit-card reveal-on-scroll">
+      <p>“I tried basic regex to swap the email. The model immediately pushed back and started hallucinating realistic names instead.”</p>
+      <span>a developer on r/LLMDevs, describing the problem MaskPrompt is built around</span>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPORT -->
+<section id="support">
+  <div class="wrap">
+    <p class="eyebrow">Support the project</p>
+    <h2>Free to use. Easy to back.</h2>
+    <p class="sub">No subscriptions, no locked features. The tool is MIT and stays that way. If it saves you from one leaked key, that is the whole point.</p>
+    <div class="tiers">
+      <div class="tier hot reveal-on-scroll">
+        <span class="name">Community</span><span class="price">Free</span>
+        <ul><li>The full CLI, MIT licensed</li><li>Every detector, no limits</li><li>Custom patterns and config</li><li>Works fully offline</li></ul>
+        <a class="btn btn-primary" href="https://github.com/Rufaty/maskprompt">Clone the repo</a>
+      </div>
+      <div class="tier reveal-on-scroll">
+        <span class="name">Supporters</span><span class="price">Optional</span>
+        <ul><li>Fund maintenance and new detectors</li><li>Name in the readme credits</li><li>Vote on the roadmap</li></ul>
+        <a class="btn ghosted" href="mailto:zeolant@maskprompt.dev">Contact Zeolant</a>
+      </div>
+      <div class="tier reveal-on-scroll">
+        <span class="name">Team Relay</span><span class="price">Soon</span>
+        <ul><li>Shared policies for a team</li><li>Central custom patterns</li><li>Audit trail for admins</li></ul>
+        <span class="soon">Not for sale yet</span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#main" aria-label="MaskPrompt home">
+      <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c14 1 24 6 27 10v22c0 15-11 24-27 26C16 60 5 51 5 36V14C8 10 18 5 32 4Z" fill="#efece4"/><rect x="12" y="24" width="17" height="8" rx="2.5" fill="#111114"/><rect x="35" y="24" width="17" height="8" rx="2.5" fill="#111114"/><rect x="26" y="22" width="4" height="12" rx="2" fill="#ff5147"/><rect x="49" y="22" width="4" height="12" rx="2" fill="#ff5147"/></svg>
+      MaskPrompt
+    </a>
+    <nav aria-label="Footer">
+      <a href="https://github.com/Rufaty/maskprompt">GitHub</a>
+      <a href="#demo">Demo</a>
+      <a href="#support">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://opensource.org/licenses/MIT">MIT License</a>
+    </nav>
+    <span class="made">Built by a developer who pasted a key once and learned.</span>
+  </div>
+</footer>
+
+<script>
+// ---------- zipper mask ----------
+(function(){
+  var svg=document.getElementById("mask");if(!svg)return;
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var tracks=[
+    {handle:document.getElementById("handleL"),cover:document.getElementById("coverL"),teeth:document.getElementById("teethL"),x0:66,x1:206},
+    {handle:document.getElementById("handleR"),cover:document.getElementById("coverR"),teeth:document.getElementById("teethR"),x0:234,x1:374}
+  ];
+  tracks.forEach(function(t){
+    // teeth on the cover
+    var g="";
+    for(var x=t.x0+8;x<t.x1-4;x+=12){g+='<rect x="'+x+'" y="211" width="5" height="8" rx="1.5" fill="#2a2a30" class="tooth"/>';}
+    t.teeth.innerHTML=g;
+    t.pos=0; // 0 closed, 1 fully open
+    t.target=0;
+    function apply(){
+      var px=t.x0+(t.x1-t.x0)*t.pos;
+      t.cover.setAttribute("x",px);
+      t.cover.setAttribute("width",Math.max(0,t.x1-px));
+      t.teeth.setAttribute("transform","translate("+(t.pos*(t.x1-t.x0))+",0)");
+      t.handle.setAttribute("transform","translate("+px+",0)");
+      t.handle.setAttribute("aria-valuenow",Math.round(t.pos*100));
+    }
+    t.apply=apply;apply();
+    function animate(){
+      if(Math.abs(t.pos-t.target)<0.005){t.pos=t.target;apply();return;}
+      t.pos+=(t.target-t.pos)*0.18;apply();requestAnimationFrame(animate);
+    }
+    function setTarget(v,instant){
+      t.target=Math.max(0,Math.min(1,v));
+      if(reduce||instant){t.pos=t.target;apply();}else{animate();}
+    }
+    // pointer drag
+    var dragging=false;
+    function toLocal(e){
+      var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+      var loc=pt.matrixTransform(svg.getScreenCTM().inverse());
+      return (loc.x-t.x0)/(t.x1-t.x0);
+    }
+    t.handle.addEventListener("pointerdown",function(e){dragging=true;t.handle.setPointerCapture(e.pointerId);e.preventDefault();});
+    t.handle.addEventListener("pointermove",function(e){if(dragging){t.pos=Math.max(0,Math.min(1,toLocal(e)));t.target=t.pos;t.apply();}});
+    t.handle.addEventListener("pointerup",function(e){dragging=false;setTarget(0);});
+    t.handle.addEventListener("pointercancel",function(){dragging=false;setTarget(0);});
+    // keyboard
+    t.handle.addEventListener("keydown",function(e){
+      if(e.key==="ArrowRight"||e.key==="ArrowUp"){setTarget(t.target+0.2,true);e.preventDefault();}
+      else if(e.key==="ArrowLeft"||e.key==="ArrowDown"){setTarget(t.target-0.2,true);e.preventDefault();}
+      else if(e.key==="Home"||e.key==="Escape"){setTarget(0,true);e.preventDefault();}
+      else if(e.key==="End"){setTarget(1,true);e.preventDefault();}
+    });
+    t.handle.addEventListener("blur",function(){setTarget(0,true);});
+  });
+})();
+
+// ---------- pip copy ----------
+document.getElementById("pipcopy").addEventListener("click",async function(){
+  var b=this;
+  try{await navigator.clipboard.writeText("pip install maskprompt");b.textContent="copied";}
+  catch(e){b.textContent="select + copy";}
+  setTimeout(function(){b.textContent="copy";},1400);
+});
+
+// ---------- detection demo (mirrors maskprompt.py subset) ----------
+var DETECTORS=[
+  {name:"private key",prefix:"PRIVATE_KEY",re:/-----BEGIN[A-Z ]*PRIVATE KEY-----[\s\S]*?-----END[A-Z ]*PRIVATE KEY-----/g},
+  {name:"JWT",prefix:"JWT",re:/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g},
+  {name:"Anthropic key",prefix:"APIKEY",re:/sk-ant-(?:admin-)?[A-Za-z0-9_-]{20,}/g},
+  {name:"OpenRouter key",prefix:"APIKEY",re:/sk-or-v1-[A-Za-z0-9]{32,}/g},
+  {name:"OpenAI key",prefix:"APIKEY",re:/sk-(?:proj-)?[A-Za-z0-9_-]{20,}/g},
+  {name:"Groq key",prefix:"APIKEY",re:/gsk_[A-Za-z0-9]{40,}/g},
+  {name:"Google key",prefix:"APIKEY",re:/AIza[A-Za-z0-9_-]{35}/g},
+  {name:"Google OAuth secret",prefix:"APIKEY",re:/GOCSPX-[A-Za-z0-9_-]{20,}/g},
+  {name:"Hugging Face key",prefix:"APIKEY",re:/hf_[A-Za-z0-9]{34,}/g},
+  {name:"Replicate key",prefix:"APIKEY",re:/r8_[A-Za-z0-9]{37,}/g},
+  {name:"xAI key",prefix:"APIKEY",re:/xai-[A-Za-z0-9]{40,}/g},
+  {name:"Perplexity key",prefix:"APIKEY",re:/pplx-[A-Za-z0-9]{32,}/g},
+  {name:"Tavily key",prefix:"APIKEY",re:/tvly-(?:dev-)?[A-Za-z0-9]{8,}/g},
+  {name:"Fireworks key",prefix:"APIKEY",re:/fw_[A-Za-z0-9]{20,}/g},
+  {name:"GitHub token",prefix:"APIKEY",re:/(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}/g},
+  {name:"GitLab token",prefix:"APIKEY",re:/glpat-[A-Za-z0-9_-]{20,}/g},
+  {name:"npm token",prefix:"APIKEY",re:/npm_[A-Za-z0-9]{36}/g},
+  {name:"PyPI token",prefix:"APIKEY",re:/pypi-AgEI[A-Za-z0-9_-]{50,}/g},
+  {name:"Notion token",prefix:"APIKEY",re:/(?:secret_|ntn_)[A-Za-z0-9]{40,}/g},
+  {name:"Linear key",prefix:"APIKEY",re:/lin_api_[A-Za-z0-9]{40,}/g},
+  {name:"Figma token",prefix:"APIKEY",re:/figd_[A-Za-z0-9_-]{20,}/g},
+  {name:"Supabase token",prefix:"APIKEY",re:/sbp_[A-Za-z0-9]{40,}|sb_secret_[A-Za-z0-9]{20,}/g},
+  {name:"Databricks token",prefix:"APIKEY",re:/dapi[0-9a-f]{32,}/g},
+  {name:"DigitalOcean token",prefix:"APIKEY",re:/dop_v1_[a-f0-9]{64}/g},
+  {name:"Doppler token",prefix:"APIKEY",re:/dp\.(?:ct|pt|st|sa|scim|audit)\.[A-Za-z0-9]{40,44}/g},
+  {name:"AWS key",prefix:"APIKEY",re:/(?:AKIA|ASIA)[A-Z0-9]{16}/g},
+  {name:"Stripe key",prefix:"APIKEY",re:/(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,}/g},
+  {name:"Shopify token",prefix:"APIKEY",re:/shp(?:at|ca|pa|ss)_[A-Za-z0-9]{32}/g},
+  {name:"Square token",prefix:"APIKEY",re:/(?:sq0atp-|sq0csp-|EAAA)[A-Za-z0-9_-]{22,}/g},
+  {name:"SendGrid key",prefix:"APIKEY",re:/SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}/g},
+  {name:"Twilio key",prefix:"APIKEY",re:/SK[0-9a-fA-F]{32}/g},
+  {name:"Slack token",prefix:"APIKEY",re:/xox[baprs]-[A-Za-z0-9-]{10,}|xapp-[0-9]-[A-Za-z0-9-]{20,}/g},
+  {name:"New Relic key",prefix:"APIKEY",re:/NRAK-[A-Z0-9]{27}/g},
+  {name:"Atlassian token",prefix:"APIKEY",re:/ATATT[A-Za-z0-9_\-=]{20,}/g},
+  {name:"Telegram bot token",prefix:"APIKEY",re:/[0-9]{8,12}:AA[A-Za-z0-9_-]{32,34}/g},
+  {name:"bearer token",prefix:"SECRET",re:/bearer\s+([A-Za-z0-9._-]{16,})/gi,group:1},
+  {name:"secret",prefix:"SECRET",re:/(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|auth[_-]?token)\s*[:=]\s*["']?([^\s"',;]{6,})/gi,group:1},
+  {name:"email",prefix:"EMAIL",re:/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g},
+  {name:"credit card",prefix:"CREDITCARD",re:/\b(?:\d[ -]?){13,19}\b/g,luhn:true},
+  {name:"phone",prefix:"PHONE",re:/(?<![\w.])\+?\d{1,3}[\s.-]?\(?\d{2,4}\)?[\s.-]?\d{3}[\s.-]?\d{2,4}(?![\w])/g}
+];
+function luhnOk(s){var d=(s.match(/\d/g)||[]).map(Number);if(d.length<13||d.length>19)return false;var sum=0,par=d.length%2;d.forEach(function(n,i){if(i%2===par){n*=2;if(n>9)n-=9;}sum+=n;});return sum%10===0;}
+function escapeHtml(s){return s.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function maskText(text){
+  var claims=[],taken=[];
+  function overlaps(s,e){return taken.some(function(r){return s<r[1]&&e>r[0];});}
+  DETECTORS.forEach(function(det){
+    det.re.lastIndex=0;var m;
+    while((m=det.re.exec(text))!==null){
+      var g=det.group||0,value=m[g];if(!value)continue;
+      var start=m.index;if(g>0)start=m.index+m[0].indexOf(value);
+      var end=start+value.length;
+      if(det.luhn&&!luhnOk(value))continue;
+      if(overlaps(start,end))continue;
+      taken.push([start,end]);claims.push({start:start,end:end,name:det.name,prefix:det.prefix,value:value});
+    }
+  });
+  claims.sort(function(a,b){return a.start-b.start;});
+  var tokenFor=new Map(),counters={},found={},html="",plain="",cursor=0;
+  claims.forEach(function(c){
+    html+=escapeHtml(text.slice(cursor,c.start));plain+=text.slice(cursor,c.start);
+    var token=tokenFor.get(c.value);
+    if(!token){counters[c.prefix]=(counters[c.prefix]||0)+1;token="<"+c.prefix+"_"+counters[c.prefix]+">";tokenFor.set(c.value,token);found[c.name]=(found[c.name]||0)+1;}
+    html+='<span class="tok">'+escapeHtml(token)+"</span>";plain+=token;cursor=c.end;
+  });
+  html+=escapeHtml(text.slice(cursor));plain+=text.slice(cursor);
+  return{html:html,plain:plain,found:found};
+}
+var input=document.getElementById("input"),output=document.getElementById("output"),findings=document.getElementById("findings"),lastPlain="";
+function render(){
+  var r=maskText(input.value);
+  output.innerHTML=r.html||'<span style="color:var(--muted)">nothing to mask yet</span>';
+  lastPlain=r.plain;
+  var chips=Object.entries(r.found);
+  findings.innerHTML=chips.length?chips.map(function(e){return '<span class="chip"><b>'+e[1]+"</b> "+e[0]+(e[1]>1?"s":"")+"</span>";}).join(""):'<span class="chip">clean, nothing detected</span>';
+}
+input.addEventListener("input",render);render();
+document.getElementById("copy").addEventListener("click",async function(e){
+  try{await navigator.clipboard.writeText(lastPlain);e.target.textContent="copied";}
+  catch(err){e.target.textContent="select + copy";}
+  setTimeout(function(){e.target.textContent="copy";},1400);
+});
+
+// ---------- scroll reveal ----------
+var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}});},{threshold:0.12});
+document.querySelectorAll(".reveal-on-scroll").forEach(function(el){io.observe(el);});
+</script>
+</body>
+</html>

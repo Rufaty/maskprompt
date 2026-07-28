@@ -1,0 +1,5 @@
+#!/bin/sh
+# MaskPrompt pre-commit hook: block commits that contain secrets.
+# Install: cp hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+root="$(git rev-parse --show-toplevel)"
+exec python3 "$root/maskprompt.py" -staged

@@ -1,0 +1,6 @@
+- id: maskprompt
+  name: MaskPrompt secret scan
+  description: Block commits that contain secrets or API keys.
+  entry: python3 maskprompt.py -staged
+  language: system
+  pass_filenames: false

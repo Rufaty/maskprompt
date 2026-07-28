@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>MaskPrompt</title>
+<style>
+  :root { --accent:#ff4b3e; --bg:#0f0f11; --ink:#f2eee4; --muted:#9d9a90; --line:rgba(242,238,228,.14); }
+  * { box-sizing:border-box; }
+  body { width:310px; margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui, sans-serif; padding:16px; }
+  .head { display:flex; align-items:center; gap:9px; font-weight:700; font-size:16px; margin-bottom:4px; }
+  .bar { width:28px; height:13px; background:var(--ink); border-radius:3px; position:relative; }
+  .bar::after { content:""; position:absolute; right:3px; top:2px; bottom:2px; width:4px; background:var(--accent); border-radius:2px; }
+  .sub { color:var(--muted); font-size:12.5px; margin:0 0 14px; }
+  .stat { display:flex; justify-content:space-between; padding:10px 12px; border:1px solid var(--line); border-radius:9px; margin-bottom:12px; font-size:13px; }
+  .stat b { color:var(--accent); }
+  button { width:100%; text-align:left; background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:9px; padding:10px 12px; font:13px system-ui, sans-serif; cursor:pointer; margin-bottom:8px; transition:border-color .15s; }
+  button:hover { border-color:var(--ink); }
+  button:focus-visible, textarea:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; text-align:center; }
+  .kbd { font:11px ui-monospace, monospace; color:var(--muted); }
+  label.tog { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); margin:2px 0 10px; cursor:pointer; }
+  .lbl { font-size:12px; color:var(--muted); margin:6px 0 5px; }
+  textarea { width:100%; background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:8px; font:12px ui-monospace, monospace; padding:8px; resize:vertical; }
+  .status { min-height:16px; font-size:12px; color:var(--muted); margin-top:6px; }
+  .sites { font-size:11.5px; color:var(--muted); margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+  input[type=file] { display:none; }
+  hr { border:none; border-top:1px solid var(--line); margin:12px 0; }
+</style>
+</head>
+<body>
+  <div class="head"><span class="bar"></span> MaskPrompt</div>
+  <p class="sub">Mask the chat box, then unmask the reply. Everything stays on this device.</p>
+
+  <div class="stat"><span>Secrets in your vault</span><b id="count">0</b></div>
+
+  <button class="primary" id="unmask">Unmask clipboard</button>
+
+  <label class="tog"><input type="checkbox" id="autoMask" /> Auto-mask when I press Enter</label>
+  <label class="tog"><input type="checkbox" id="entropy" /> Also flag high-entropy strings</label>
+
+  <div class="lbl">Your own patterns (one per line, optional <span class="kbd">PREFIX = regex</span>):</div>
+  <textarea id="custom" rows="3" placeholder="EMPID = EMP-\d{5}"></textarea>
+  <button id="saveCustom">Save patterns</button>
+
+  <hr />
+  <button id="export">Export vault (JSON)</button>
+  <button id="import">Import vault</button>
+  <input type="file" id="importFile" accept="application/json" />
+  <button id="clear">Clear vault</button>
+
+  <div class="status" id="status"></div>
+
+  <div class="sites">
+    Mask by pressing <span class="kbd">Ctrl/Cmd + Shift + M</span>, clicking the red Mask button, or just pressing Enter with auto-mask on. Adapters ship for ChatGPT, Claude, Gemini, Perplexity, Copilot, and Poe, with a generic fallback everywhere else.
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

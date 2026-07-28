@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · MaskPrompt</title>
+<meta name="description" content="MaskPrompt processes text locally. This site collects no analytics, no prompt contents, and no vault values.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4c14 1 24 6 27 10v22c0 15-11 24-27 26C16 60 5 51 5 36V14C8 10 18 5 32 4Z' fill='%23efece4'/%3E%3Crect x='12' y='24' width='17' height='8' rx='2.5' fill='%23111114'/%3E%3Crect x='35' y='24' width='17' height='8' rx='2.5' fill='%23111114'/%3E%3Crect x='26' y='22' width='4' height='12' rx='2' fill='%23ff5147'/%3E%3Crect x='49' y='22' width='4' height='12' rx='2' fill='%23ff5147'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0b0d;--line:#26262b;--ink:#f2eee4;--muted:#9b978c;--accent:#ff5147;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Geist","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.65}
+.wrap{width:min(720px,calc(100% - 44px));margin:0 auto;padding:64px 0 80px}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.back:hover{color:var(--ink)}
+h1{font-size:clamp(2rem,5vw,2.8rem);letter-spacing:-.04em;margin:26px 0 8px}
+.updated{font:12.5px var(--mono);color:var(--muted);margin:0 0 36px}
+h2{font-size:20px;letter-spacing:-.02em;margin:36px 0 10px}
+p,li{color:var(--muted)}
+p strong,li strong{color:var(--ink);font-weight:600}
+ul{padding-left:20px;display:grid;gap:8px;margin:0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="index.html">← Back to MaskPrompt</a>
+  <h1>Privacy</h1>
+  <p class="updated">Short version: there is nothing to collect, so nothing is collected.</p>
+
+  <h2>The website</h2>
+  <ul>
+    <li>This site is static. It has <strong>no analytics, no cookies, and no trackers</strong>.</li>
+    <li>The live demo runs <strong>entirely in your browser</strong>. Text you type in the demo is never sent anywhere.</li>
+    <li>The site is hosted on GitHub Pages, which may log standard requests (IP address, user agent) as any web host does. See GitHub's privacy statement for details.</li>
+  </ul>
+
+  <h2>The CLI and proxy</h2>
+  <ul>
+    <li>MaskPrompt processes text <strong>locally on your machine</strong> and works offline.</li>
+    <li>The vault file and audit log are written to <strong>your disk only</strong>. The audit log stores hashes and previews, never raw secrets.</li>
+    <li>The tool makes <strong>no network calls</strong> except the proxy, which forwards your request to the AI provider you configured, after masking.</li>
+  </ul>
+
+  <h2>The browser extension</h2>
+  <ul>
+    <li>Detection and masking run <strong>inside your browser</strong>. Nothing you type is sent to us; there is no “us” server at all.</li>
+    <li>Settings and the local vault are stored with the browser's local storage for the extension.</li>
+    <li>The extension has <strong>no analytics</strong> and no remote configuration.</li>
+  </ul>
+
+  <h2>Questions</h2>
+  <p>Email <a href="mailto:zeolant@maskprompt.dev">zeolant@maskprompt.dev</a> or open an issue on <a href="https://github.com/Rufaty/maskprompt">GitHub</a>. If this policy ever changes, the change will be visible in the repository history.</p>
+</main>
+</body>
+</html>
